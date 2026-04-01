@@ -1,0 +1,34 @@
+
+---
+
+# 🚫 .gitignore (MUY importante)
+
+Crea un archivo llamado `.gitignore` en la raíz:
+
+```gitignore
+# Entorno virtual
+venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+
+# Base de datos
+*.db
+
+# Archivos sensibles
+*.xlsx
+*.xls
+
+# Configuración local
+config.json
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# Archivos temporales
+*.tmp
