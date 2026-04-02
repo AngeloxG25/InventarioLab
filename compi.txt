@@ -1,0 +1,22 @@
+python -m nuitka main.py `
+--standalone `
+--enable-plugin=tk-inter `
+--windows-console-mode=disable `
+--windows-icon-from-ico=assets/icon/inventario.ico `
+--include-data-files=assets/icon/inventario.ico=assets/icon/inventario.ico `
+--nofollow-import-to=pytest `
+--nofollow-import-to=unittest `
+--nofollow-import-to=pydoc `
+--nofollow-import-to=doctest `
+--nofollow-import-to=matplotlib `
+--nofollow-import-to=IPython `
+--nofollow-import-to=jupyter `
+--remove-output `
+--windows-file-description="Sistema de Inventario SubCultivos" `
+--windows-product-name="StockInsum" `
+--windows-company-name="DepartamentoTI" `
+--windows-file-version=1.0.0.0 `
+--windows-product-version=1.0.0.0 `
+--output-filename=StockInsum.exe `
+--copyright="DevAngelox" `
+--assume-yes-for-downloads

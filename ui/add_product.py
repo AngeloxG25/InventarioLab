@@ -14,7 +14,7 @@ class VentanaAgregarProducto(ctk.CTkToplevel):
         self.iconbitmap(aplicarIcono())
         self.after(200, lambda: self.iconbitmap(aplicarIcono()))
 
-        # 🎨 fondo general
+        # fondo general
         self.configure(fg_color=("#f5f5f5", "#1e1e1e"))
 
         # Centrar
@@ -29,7 +29,7 @@ class VentanaAgregarProducto(ctk.CTkToplevel):
 
         self.callback_actualizar = callback_actualizar
 
-        # 🧱 contenedor principal
+        # contenedor principal
         self.container = ctk.CTkFrame(
             self,
             corner_radius=15,
@@ -53,7 +53,7 @@ class VentanaAgregarProducto(ctk.CTkToplevel):
         )
         self.entry_nombre.pack(pady=10, padx=20, fill="x")
 
-        # 🔢 cantidad
+        # cantidad
         self.entry_cantidad = ctk.CTkEntry(
             self.container,
             placeholder_text="Cantidad inicial",
@@ -76,7 +76,7 @@ class VentanaAgregarProducto(ctk.CTkToplevel):
         )
         self.preview_label.pack(expand=True)
 
-        # 📂 botón imagen
+        # botón imagen
         self.ruta_imagen = None
         self.btn_imagen = ctk.CTkButton(
             self.container,
@@ -87,7 +87,7 @@ class VentanaAgregarProducto(ctk.CTkToplevel):
         )
         self.btn_imagen.pack(pady=5)
 
-        # 💾 guardar
+        # guardar
         self.boton_guardar = ctk.CTkButton(
             self.container,
             text="Guardar producto",
@@ -104,7 +104,7 @@ class VentanaAgregarProducto(ctk.CTkToplevel):
         nombre = self.entry_nombre.get().strip()
         cantidad = self.entry_cantidad.get().strip()
 
-        # 🔴 Validaciones
+        # Validaciones
         if not nombre:
             messagebox.showerror("Error", "El nombre no puede estar vacío")
             return
@@ -119,7 +119,7 @@ class VentanaAgregarProducto(ctk.CTkToplevel):
             messagebox.showerror("Error", "La cantidad no puede ser negativa")
             return
 
-        # 🟡 Confirmación
+        # Confirmación
         confirmar = messagebox.askyesno(
             "Confirmar",
             f"¿Deseas agregar el producto '{nombre}' con {cantidad} unidades?"
@@ -128,7 +128,7 @@ class VentanaAgregarProducto(ctk.CTkToplevel):
         if not confirmar:
             return
 
-        # 🟢 Guardar en BD
+        # Guardar en BD
         try:
             ruta_guardada = guardar_imagen(self.ruta_imagen, nombre)
 
@@ -136,7 +136,7 @@ class VentanaAgregarProducto(ctk.CTkToplevel):
             messagebox.showinfo("Éxito", "Producto agregado correctamente")
 
             self.callback_actualizar()
-            self.destroy()
+            self.limpiar_formulario()
 
         except Exception as e:
 
@@ -180,3 +180,22 @@ class VentanaAgregarProducto(ctk.CTkToplevel):
                 )
 
             self.preview_label.pack(expand=True)
+
+    def limpiar_formulario(self):
+        self.entry_nombre.delete(0, "end")
+        self.entry_cantidad.delete(0, "end")
+
+        self.ruta_imagen = None
+
+        # limpiar preview
+        for widget in self.frame_preview.winfo_children():
+            widget.destroy()
+
+        self.preview_label = ctk.CTkLabel(
+            self.frame_preview,
+            text="Sin imagen"
+        )
+        self.preview_label.pack(expand=True)
+
+        # opcional: enfocar nombre para seguir ingresando rápido
+        self.entry_nombre.focus()

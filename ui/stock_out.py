@@ -14,10 +14,10 @@ class VentanaEgresoStock(ctk.CTkToplevel):
         self.title("Egreso de Stock")
         self.resizable(False, False)
 
-        # 🎨 fondo
+        # fondo
         self.configure(fg_color=("#f5f5f5", "#1e1e1e"))
 
-        # 📍 centrar
+        # centrar
         ancho, alto = 450, 500
         x = (self.winfo_screenwidth() // 2) - (ancho // 2)
         y = (self.winfo_screenheight() // 2) - (alto // 2)
@@ -30,7 +30,7 @@ class VentanaEgresoStock(ctk.CTkToplevel):
 
         self.callback_actualizar = callback_actualizar
 
-        # 🧱 contenedor
+        # contenedor
         self.container = ctk.CTkFrame(
             self,
             corner_radius=15,
@@ -38,7 +38,7 @@ class VentanaEgresoStock(ctk.CTkToplevel):
         )
         self.container.pack(fill="both", expand=True, padx=15, pady=15)
 
-        # 🔎 buscador
+        # buscador
         self.entry_busqueda = ctk.CTkEntry(
             self.container,
             placeholder_text="🔍 Buscar producto...",
@@ -47,11 +47,11 @@ class VentanaEgresoStock(ctk.CTkToplevel):
         self.entry_busqueda.pack(pady=10, padx=20, fill="x")
         self.entry_busqueda.bind("<KeyRelease>", self.filtrar_productos)
 
-        # 📋 lista
+        # lista
         self.lista = ctk.CTkScrollableFrame(self.container)
         self.lista.pack(fill="both", expand=True, padx=20, pady=10)
 
-        # 📦 producto
+        # producto
         self.label_seleccion = ctk.CTkLabel(
             self.container,
             text="Selecciona un producto",
@@ -59,7 +59,7 @@ class VentanaEgresoStock(ctk.CTkToplevel):
         )
         self.label_seleccion.pack(pady=5)
 
-        # 📊 mensaje dinámico
+        # mensaje dinámico
         self.label_accion = ctk.CTkLabel(
             self.container,
             text="",
@@ -67,7 +67,7 @@ class VentanaEgresoStock(ctk.CTkToplevel):
         )
         self.label_accion.pack(pady=(0, 5))
 
-        # 🔢 input
+        # input
         self.entry_cantidad = ctk.CTkEntry(
             self.container,
             placeholder_text="Cantidad a egresar",
@@ -76,7 +76,7 @@ class VentanaEgresoStock(ctk.CTkToplevel):
         self.entry_cantidad.pack(pady=10, padx=20, fill="x")
         self.entry_cantidad.bind("<KeyRelease>", self.actualizar_mensaje)
 
-        # ❌ botón
+        # botón
         self.boton = ctk.CTkButton(
             self.container,
             text="Egresar stock",
@@ -88,7 +88,7 @@ class VentanaEgresoStock(ctk.CTkToplevel):
         )
         self.boton.pack(pady=10)
 
-        # 📌 variables
+        # variables
         self.producto_seleccionado = None
         self.stock_actual = 0
 
@@ -188,7 +188,7 @@ class VentanaEgresoStock(ctk.CTkToplevel):
         messagebox.showinfo("Éxito", "Stock actualizado")
 
         self.callback_actualizar()
-        self.destroy()
+        self.limpiar_despues_egreso()
     
     def actualizar_mensaje(self, event=None):
         cantidad = self.entry_cantidad.get().strip()
@@ -210,3 +210,25 @@ class VentanaEgresoStock(ctk.CTkToplevel):
                 )
         else:
             self.label_accion.configure(text="")
+    
+    def limpiar_despues_egreso(self):
+        # limpiar input
+        self.entry_cantidad.delete(0, "end")
+
+        # limpiar mensaje
+        self.label_accion.configure(text="")
+
+        # guardar producto actual
+        nombre = self.producto_seleccionado
+
+        # recargar lista
+        self.cargar_productos()
+
+        # volver a seleccionar el producto actualizado
+        for p in self.todos:
+            if p[1] == nombre:
+                self.seleccionar_producto(p)
+                break
+
+        # enfocar para flujo continuo
+        self.entry_cantidad.focus()

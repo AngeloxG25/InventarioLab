@@ -14,10 +14,10 @@ class VentanaIngresoStock(ctk.CTkToplevel):
         self.title("Ingresar Stock")
         self.resizable(False, False)
 
-        # 🎨 fondo general
+        # fondo general
         self.configure(fg_color=("#f5f5f5", "#1e1e1e"))
 
-        # 📍 centrar ventana
+        # centrar ventana
         ancho, alto = 450, 500
         x = (self.winfo_screenwidth() // 2) - (ancho // 2)
         y = (self.winfo_screenheight() // 2) - (alto // 2)
@@ -30,7 +30,7 @@ class VentanaIngresoStock(ctk.CTkToplevel):
 
         self.callback_actualizar = callback_actualizar
 
-        # 🧱 CONTENEDOR PRINCIPAL
+        # CONTENEDOR PRINCIPAL
         self.container = ctk.CTkFrame(
             self,
             corner_radius=15,
@@ -38,7 +38,7 @@ class VentanaIngresoStock(ctk.CTkToplevel):
         )
         self.container.pack(fill="both", expand=True, padx=15, pady=15)
 
-        # 🔎 BUSCADOR
+        # BUSCADOR
         self.entry_busqueda = ctk.CTkEntry(
             self.container,
             placeholder_text="🔍 Buscar producto...",
@@ -47,11 +47,11 @@ class VentanaIngresoStock(ctk.CTkToplevel):
         self.entry_busqueda.pack(pady=10, padx=20, fill="x")
         self.entry_busqueda.bind("<KeyRelease>", self.filtrar_productos)
 
-        # 📋 LISTA
+        # LISTA
         self.lista = ctk.CTkScrollableFrame(self.container)
         self.lista.pack(fill="both", expand=True, padx=20, pady=10)
 
-        # 📦 PRODUCTO SELECCIONADO
+        # PRODUCTO SELECCIONADO
         self.label_seleccion = ctk.CTkLabel(
             self.container,
             text="Selecciona un producto",
@@ -66,7 +66,7 @@ class VentanaIngresoStock(ctk.CTkToplevel):
         )
         self.label_accion.pack(pady=(0, 5))
 
-        # 🔢 INPUT CANTIDAD
+        # INPUT CANTIDAD
         self.entry_cantidad = ctk.CTkEntry(
             self.container,
             placeholder_text="Cantidad a ingresar",
@@ -75,7 +75,7 @@ class VentanaIngresoStock(ctk.CTkToplevel):
         self.entry_cantidad.pack(pady=10, padx=20, fill="x")
         self.entry_cantidad.bind("<KeyRelease>", self.actualizar_mensaje)
 
-        # 💾 BOTÓN INGRESAR
+        # BOTÓN INGRESAR
         self.boton = ctk.CTkButton(
             self.container,
             text="Ingresar stock",
@@ -87,10 +87,10 @@ class VentanaIngresoStock(ctk.CTkToplevel):
         )
         self.boton.pack(pady=10)
 
-        # 📌 VARIABLES
+        # VARIABLES
         self.producto_seleccionado = None
 
-        # 🚀 CARGAR DATOS
+        # CARGAR DATOS
         self.cargar_productos()
 
 
@@ -135,7 +135,7 @@ class VentanaIngresoStock(ctk.CTkToplevel):
     def seleccionar_producto(self, nombre):
         self.producto_seleccionado = nombre
 
-        # 🔥 guardar stock actual
+        # guardar stock actual
         for p in self.todos:
             if p[1] == nombre:
                 self.stock_actual = p[2]
@@ -180,7 +180,7 @@ class VentanaIngresoStock(ctk.CTkToplevel):
         messagebox.showinfo("Éxito", "Stock actualizado")
 
         self.callback_actualizar()
-        self.destroy()
+        self.limpiar_despues_ingreso()
 
     def actualizar_mensaje(self, event=None):
         cantidad = self.entry_cantidad.get().strip()
@@ -195,3 +195,24 @@ class VentanaIngresoStock(ctk.CTkToplevel):
             )
         else:
             self.label_accion.configure(text="")
+    
+    def limpiar_despues_ingreso(self):
+        # limpiar input
+        self.entry_cantidad.delete(0, "end")
+
+        # limpiar mensajes
+        self.label_accion.configure(text="")
+
+        # mantener producto seleccionado pero refrescar datos
+        nombre = self.producto_seleccionado
+
+        self.cargar_productos()
+
+        # volver a seleccionar el mismo producto actualizado
+        for p in self.todos:
+            if p[1] == nombre:
+                self.seleccionar_producto(nombre)
+                break
+
+        # enfocar cantidad para ingreso rápido continuo
+        self.entry_cantidad.focus()

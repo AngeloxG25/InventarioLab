@@ -92,3 +92,19 @@ def modificar_producto_bd(nombre_original, nuevo_nombre, nuevo_stock, nueva_imag
 
     conn.commit()
     conn.close()
+
+def contar_uso_imagen(ruta):
+    from database import conectar
+
+    conn = conectar()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT COUNT(*) FROM productos WHERE imagen = ?",
+        (ruta,)
+    )
+
+    count = cursor.fetchone()[0]
+
+    conn.close()
+    return count

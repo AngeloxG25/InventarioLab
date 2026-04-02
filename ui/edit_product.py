@@ -49,13 +49,13 @@ class VentanaModificarProducto(ctk.CTkToplevel):
             command=self.eliminar_producto
         )
         
-        # 🔎 Buscador
+        # Buscador
         self.entry_busqueda = ctk.CTkEntry(self.container, placeholder_text="Buscar producto...")
         self.entry_busqueda.pack(pady=10, padx=20, fill="x")
         self.entry_busqueda.bind("<KeyRelease>", self.filtrar)
         
 
-        # 📋 Lista
+        # Lista
         self.lista = ctk.CTkScrollableFrame(self.container)
         self.lista.pack(fill="both", expand=True, padx=20, pady=10,)
 
@@ -65,11 +65,11 @@ class VentanaModificarProducto(ctk.CTkToplevel):
         self.label_actual = ctk.CTkLabel(self.container, text="Producto Seleccionado: ninguno")
         self.label_actual.pack(pady=5)
 
-        # ✏️ Nuevo nombre
+        # Nuevo nombre
         self.entry_nombre = ctk.CTkEntry(self.container, placeholder_text="Nuevo nombre")
         self.entry_nombre.pack(pady=5, padx=20, fill="x")
 
-        # 🔢 Nuevo stock (opcional)
+        # Nuevo stock (opcional)
         self.entry_stock = ctk.CTkEntry(self.container, placeholder_text="Nuevo stock (opcional)")
         self.entry_stock.pack(pady=5, padx=20, fill="x")
 
@@ -88,7 +88,7 @@ class VentanaModificarProducto(ctk.CTkToplevel):
         self.btn_imagen = ctk.CTkButton(self.container, text="Cambiar imagen", command=self.seleccionar_imagen)
         self.btn_imagen.pack(in_=self.frame_botones_img, side="left", padx=5)
 
-        # 💾 Botón guardar
+        # Botón guardar
         self.btn = ctk.CTkButton(
             self.container,
             text="Guardar cambios",
@@ -147,7 +147,6 @@ class VentanaModificarProducto(ctk.CTkToplevel):
     def seleccionar(self, producto):
         self.producto_original = producto
 
-        # 🔥 AQUÍ VA
         self.btn_eliminar_producto.configure(
             text=f"🗑 Eliminar '{producto[1]}'"
         )
@@ -262,13 +261,27 @@ class VentanaModificarProducto(ctk.CTkToplevel):
             messagebox.showinfo("Éxito", "Producto actualizado")
 
             self.callback_actualizar()
-            self.destroy()
+            self.actualizar_despues_de_guardar(nuevo_nombre)
 
         except Exception as e:
             if "UNIQUE constraint" in str(e):
                 messagebox.showerror("Error", "Ya existe un producto con ese nombre")
             else:
                 messagebox.showerror("Error", str(e))
+    
+    def actualizar_despues_de_guardar(self, nuevo_nombre):
+        # recargar lista
+        self.cargar()
+
+        # limpiar estados
+        self.nueva_imagen = None
+        self.eliminar_imagen_flag = False
+
+        # volver a seleccionar el producto actualizado
+        for p in self.todos:
+            if p[1] == nuevo_nombre:
+                self.seleccionar(p)
+                break
 
     def seleccionar_imagen(self):
         ruta = filedialog.askopenfilename(
@@ -285,7 +298,7 @@ class VentanaModificarProducto(ctk.CTkToplevel):
             try:
                 img = ctk.CTkImage(
                     Image.open(ruta),
-                    size=(100, 100)  # 🔥 un poco más grande para mejor UX
+                    size=(100, 100)  # un poco más grande para mejor UX
                 )
 
                 self.preview_label = ctk.CTkLabel(
@@ -316,8 +329,20 @@ class VentanaModificarProducto(ctk.CTkToplevel):
         if not confirmar:
             return
 
+        import os
         from database import conectar
 
+        # 📸 obtener ruta actual
+        ruta_imagen = self.producto_original[4] if len(self.producto_original) > 4 else None
+
+        # eliminar archivo físico
+        try:
+            if ruta_imagen and os.path.exists(ruta_imagen):
+                os.remove(ruta_imagen)
+        except Exception as e:
+            print(f"No se pudo eliminar la imagen: {e}")
+
+        # eliminar referencia en BD
         conn = conectar()
         cursor = conn.cursor()
 
@@ -329,7 +354,7 @@ class VentanaModificarProducto(ctk.CTkToplevel):
         conn.commit()
         conn.close()
 
-        # 🔄 actualizar UI
+        # actualizar UI
         self.imagen_actual = None
         self.nueva_imagen = None
 
@@ -343,21 +368,18 @@ class VentanaModificarProducto(ctk.CTkToplevel):
 
         messagebox.showinfo("Éxito", "Imagen eliminada correctamente")
 
-        # 🔥 CLAVE
         self.cargar()
         self.callback_actualizar()
 
     def limpiar_preview(self):
         for widget in self.frame_preview.winfo_children():
             widget.destroy()
+    
 
     def eliminar_producto(self):
         if not self.producto_original:
-            from tkinter import messagebox
             messagebox.showerror("Error", "Selecciona un producto")
             return
-
-        from tkinter import messagebox
 
         confirmar = messagebox.askyesno(
             "Confirmar eliminación",
@@ -367,11 +389,29 @@ class VentanaModificarProducto(ctk.CTkToplevel):
         if not confirmar:
             return
 
-        from models import eliminar_producto
+        from models import eliminar_producto, contar_uso_imagen
+        import os
+
+        ruta_imagen = self.producto_original[4] if len(self.producto_original) > 4 else None
 
         eliminar_producto(self.producto_original[1])
+
+        try:
+            if ruta_imagen and os.path.exists(ruta_imagen):
+                if contar_uso_imagen(ruta_imagen) == 0:
+                    os.remove(ruta_imagen)
+        except Exception as e:
+            print(f"No se pudo eliminar imagen: {e}")
 
         messagebox.showinfo("Éxito", "Producto eliminado")
 
         self.callback_actualizar()
-        self.destroy()
+        self.cargar()
+
+        self.producto_original = None
+        self.label_actual.configure(text="Producto Seleccionado: ninguno")
+        self.entry_nombre.delete(0, "end")
+        self.entry_stock.delete(0, "end")
+        self.limpiar_preview()
+
+    

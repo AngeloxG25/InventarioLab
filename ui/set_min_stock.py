@@ -146,4 +146,24 @@ class VentanaStockMinimo(ctk.CTkToplevel):
         messagebox.showinfo("Éxito", "Stock mínimo actualizado")
 
         self.callback_actualizar()
-        self.destroy()
+        self.limpiar_despues_guardar()
+
+    
+    def limpiar_despues_guardar(self):
+        # limpiar input
+        self.entry_min.delete(0, "end")
+
+        # guardar producto actual
+        nombre = self.producto
+
+        # recargar lista
+        self.cargar()
+
+        # volver a seleccionar el mismo producto actualizado
+        for p in self.todos:
+            if p[1] == nombre:
+                self.seleccionar(p)
+                break
+
+        # enfocar para seguir editando rápido
+        self.entry_min.focus()

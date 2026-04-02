@@ -1,8 +1,6 @@
 
 ---
 
-# 🚫 .gitignore (MUY importante)
-
 Crea un archivo llamado `.gitignore` en la raíz:
 
 ```gitignore
@@ -32,3 +30,6 @@ config.json
 
 # Archivos temporales
 *.tmp
+
+main.dist
+productos
